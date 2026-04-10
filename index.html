@@ -72,7 +72,7 @@ body::before {
 .layout {
   display: grid;
   grid-template-columns: 260px 1fr 210px;
-  grid-template-rows: 54px 1fr 120px 120px;
+  grid-template-rows: 54px 1fr 120px 80px 100px;
   gap: 0;
   height: 100%;
   position: relative;
@@ -201,7 +201,7 @@ body::before {
 /* MARKETS */
 .markets {
   grid-column: 1;
-  grid-row: 2 / 4;
+  grid-row: 2 / 5;
   border-left: 1px solid var(--tan);
   background: var(--warm);
   animation-delay: 0.1s;
@@ -307,7 +307,6 @@ body::before {
   grid-column: 2;
   grid-row: 3;
   background: var(--charcoal);
-  border-bottom: none;
   animation-delay: 0.3s;
 }
 
@@ -334,7 +333,7 @@ body::before {
 /* WEATHER */
 .weather {
   grid-column: 3;
-  grid-row: 2 / 4;
+  grid-row: 2 / 5;
   background: var(--teal);
   border-right: 1px solid var(--tan);
   animation-delay: 0.35s;
@@ -405,60 +404,149 @@ body::before {
   font-size: 12px;
 }
 
-/* ALMANAC */
-.almanac {
-  display: none;
+/* WIDGETS ROW */
+.widgets-row {
+  grid-column: 2;
+  grid-row: 4;
+  display: flex;
+  animation: fadein 0.6s ease both;
+  animation-delay: 0.4s;
 }
 
-.almanac::before {
-  content: '';
-  position: absolute;
-  width: 140px; height: 140px;
-  background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 60%);
-  top: -30px; right: -30px;
-  pointer-events: none;
+.mini-panel {
+  flex: 1;
+  padding: 10px 12px;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--tan);
+  border-bottom: 1px solid var(--tan);
 }
+.mini-panel:last-child { border-right: none; }
 
-.almanac::after {
-  content: '';
-  position: absolute;
-  width: 70px; height: 70px;
-  border-radius: 50%;
-  border: 1px solid rgba(44,36,22,0.1);
-  bottom: -20px; left: -20px;
-  pointer-events: none;
-}
-
-.almanac-day {
-  font-family: 'DM Serif Display', serif;
-  font-size: 56px;
-  color: var(--charcoal);
-  line-height: 1;
-}
-
-.almanac-month {
+.mini-label {
   font-family: 'Josefin Sans', sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 4px;
   text-transform: uppercase;
-  color: var(--charcoal);
-  opacity: 0.65;
+  color: var(--brown);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mini-label::before {
+  content: '';
+  display: inline-block;
+  width: 12px; height: 2px;
+  background: var(--rust);
+  flex-shrink: 0;
 }
 
-.almanac-year {
+/* Solar mini-panel */
+.mp-solar { background: var(--warm); }
+.mp-solar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 50px; height: 50px;
+  background: linear-gradient(135deg, transparent 50%, rgba(212,144,10,0.1) 50%);
+  pointer-events: none;
+}
+.solar-times {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.solar-block { display: flex; flex-direction: column; }
+.solar-icon {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--brown);
+  opacity: 0.6;
+  margin-bottom: 1px;
+  font-family: 'Josefin Sans', sans-serif;
+}
+.solar-time {
+  font-family: 'Courier Prime', monospace;
+  font-size: 14px;
+  color: var(--charcoal);
+  font-weight: 600;
+}
+.solar-daylen {
+  margin-top: 5px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brown);
+  opacity: 0.5;
+  font-family: 'Josefin Sans', sans-serif;
+}
+
+/* Moon mini-panel */
+.mp-moon { background: var(--charcoal); }
+.mp-moon .mini-label { color: var(--tan); }
+.mp-moon .mini-label::before { background: var(--mustard); }
+.moon-emoji { font-size: 22px; line-height: 1; margin-bottom: 2px; }
+.moon-name {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--cream);
+  line-height: 1.2;
+}
+.moon-illum {
   font-family: 'Courier Prime', monospace;
   font-size: 11px;
-  color: var(--charcoal);
-  opacity: 0.4;
-  letter-spacing: 2px;
+  color: var(--mustard);
   margin-top: 2px;
+}
+.moon-next {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.3);
+  margin-top: 2px;
+  font-family: 'Josefin Sans', sans-serif;
+}
+
+/* On This Day mini-panel */
+.mp-otd { background: var(--cream); }
+.otd-year {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: var(--rust);
+  line-height: 1;
+}
+.otd-text {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--charcoal);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
+.otd-page {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brown);
+  opacity: 0.4;
+  margin-top: 3px;
+  font-family: 'Josefin Sans', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* NASA APOD STRIP */
 .apod {
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 5;
   background: var(--charcoal);
   border-top: 2px solid var(--rust);
   display: flex;
@@ -550,42 +638,6 @@ body::before {
   opacity: 0.15;
 }
 
-/* 3-DAY FORECAST */
-.forecast {
-  display: flex;
-  gap: 4px;
-  margin-top: 8px;
-  border-top: 1px solid rgba(245,240,232,0.15);
-  padding-top: 6px;
-}
-
-.forecast-day {
-  flex: 1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.forecast-name {
-  font-family: 'Josefin Sans', sans-serif;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: rgba(245,240,232,0.5);
-}
-
-.forecast-icon { font-size: 14px; line-height: 1; }
-
-.forecast-temps {
-  font-family: 'Courier Prime', monospace;
-  font-size: 10px;
-}
-
-.forecast-hi { color: var(--cream); }
-.forecast-lo { color: rgba(245,240,232,0.4); }
 
 @keyframes fadein {
   from { opacity: 0; transform: translateY(8px); }
@@ -643,11 +695,27 @@ body::before {
     <div id="weather-content"><div class="loading" style="color:rgba(245,240,232,0.4);">Loading&#8230;</div></div>
   </div>
 
-  <!-- ALMANAC -->
-  <div class="almanac">
-    <div class="almanac-day" id="alm-day"></div>
-    <div class="almanac-month" id="alm-month"></div>
-    <div class="almanac-year" id="alm-year"></div>
+  <!-- WIDGETS ROW -->
+  <div class="widgets-row">
+
+    <!-- Solar: sunrise/sunset from Open-Meteo (populated by fetchSolar) -->
+    <div class="mini-panel mp-solar">
+      <div class="mini-label">Solar</div>
+      <div id="solar-content"><div style="font-size:11px;color:var(--brown);opacity:0.5;">Loading&#8230;</div></div>
+    </div>
+
+    <!-- Moon: pure JS calculation, no network call (swap by replacing fetchMoon) -->
+    <div class="mini-panel mp-moon">
+      <div class="mini-label">Moon</div>
+      <div id="moon-content"><div style="font-size:11px;color:var(--tan);opacity:0.5;">Loading&#8230;</div></div>
+    </div>
+
+    <!-- On This Day: Wikimedia REST API (swap by replacing fetchOnThisDay) -->
+    <div class="mini-panel mp-otd">
+      <div class="mini-label">On This Day</div>
+      <div id="otd-content"><div style="font-size:11px;color:var(--brown);opacity:0.5;">Loading&#8230;</div></div>
+    </div>
+
   </div>
 
   <!-- NASA APOD -->
@@ -681,9 +749,6 @@ function updateClock() {
     `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`;
   document.getElementById('date').textContent =
     `${DAYS_L[now.getDay()].toUpperCase()}  ·  ${MONTHS_L[now.getMonth()].toUpperCase()} ${now.getDate()}, ${now.getFullYear()}`;
-  document.getElementById('alm-day').textContent   = now.getDate();
-  document.getElementById('alm-month').textContent = MONTHS_S[now.getMonth()];
-  document.getElementById('alm-year').textContent  = now.getFullYear();
 
   // Dynamic greeting
   const hour24 = now.getHours() * 60 + now.getMinutes();
@@ -753,27 +818,12 @@ async function fetchWeather() {
     const geoRes = await fetch('https://ipapi.co/json/');
     const geo = await geoRes.json();
     const wxRes = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=4`
+      `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1`
     );
-    const wx  = await wxRes.json();
-    const c   = wx.current;
+    const wx   = await wxRes.json();
+    const c    = wx.current;
     const icon = WX_CODES[c.weathercode] || '🌡';
     const desc = WX_DESC[c.weathercode]  || '';
-
-    // Build 3-day forecast (skip index 0 = today)
-    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    const forecastHTML = wx.daily.time.slice(1, 4).map((dateStr, i) => {
-      const d    = new Date(dateStr + 'T12:00:00');
-      const day  = days[d.getDay()];
-      const ico  = WX_CODES[wx.daily.weathercode[i+1]] || '🌡';
-      const hi   = Math.round(wx.daily.temperature_2m_max[i+1]);
-      const lo   = Math.round(wx.daily.temperature_2m_min[i+1]);
-      return `<div class="forecast-day">
-        <div class="forecast-name">${day}</div>
-        <div class="forecast-icon">${ico}</div>
-        <div class="forecast-temps"><span class="forecast-hi">${hi}&deg;</span> <span class="forecast-lo">${lo}&deg;</span></div>
-      </div>`;
-    }).join('');
 
     el.innerHTML = `
       <div class="weather-city">${geo.city}</div>
@@ -786,8 +836,9 @@ async function fetchWeather() {
         <div class="w-row">Humidity <span>${c.relative_humidity_2m}%</span></div>
         <div class="w-row">Wind <span>${Math.round(c.wind_speed_10m)} mph</span></div>
       </div>
-      <div class="forecast">${forecastHTML}</div>
     `;
+
+    fetchSolar(wx);
   } catch(e) {
     el.innerHTML = `<div class="loading" style="color:rgba(245,240,232,0.4);">Unavailable</div>`;
   }
@@ -799,7 +850,7 @@ async function fetchNews() {
   try {
     const apiKey = 'f6c8245d1edf1892118d87831b917dfb';
     const url = `https://gnews.io/api/v4/top-headlines?category=general&lang=en&max=5&apikey=${apiKey}`;
-    const res  = await fetch(`/.netlify/functions/proxy?url=${encodeURIComponent(url)}`);
+    const res  = await fetch(`/proxy?url=${encodeURIComponent(url)}`);
     const data = await res.json();
     if (!data.articles || !data.articles.length) throw new Error('No articles');
     el.innerHTML = data.articles.map(article => `
@@ -837,7 +888,7 @@ async function fetchJoke() {
 // ─── NASA APOD ────────────────────────────────────────────────────────────────
 async function fetchAPOD() {
   try {
-    const res  = await fetch(`/.netlify/functions/proxy?url=${encodeURIComponent('https://api.nasa.gov/planetary/apod?api_key=LG8HswidWIsbnmiIwUc3iScs1tWJQIdDE6Eb0w0j')}`);
+    const res  = await fetch(`/proxy?url=${encodeURIComponent('https://api.nasa.gov/planetary/apod?api_key=LG8HswidWIsbnmiIwUc3iScs1tWJQIdDE6Eb0w0j')}`);
     const data = await res.json();
 
     const panel = document.getElementById('apod-panel');
@@ -861,17 +912,138 @@ async function fetchAPOD() {
   }
 }
 
+// ─── SOLAR ────────────────────────────────────────────────────────────────────
+// Called by fetchWeather() with the Open-Meteo response.
+// To swap this widget: replace this function and update #solar-content HTML.
+function fetchSolar(wx) {
+  const el = document.getElementById('solar-content');
+  try {
+    const srRaw = wx.daily.sunrise[0]; // e.g. "2026-04-10T06:23"
+    const ssRaw = wx.daily.sunset[0];  // e.g. "2026-04-10T19:47"
+    const srTime = srRaw.slice(11);    // "06:23"
+    const ssTime = ssRaw.slice(11);    // "19:47"
+
+    function fmt12(hhmm) {
+      const [hh, mm] = hhmm.split(':').map(Number);
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12  = hh % 12 || 12;
+      return `${h12}:${String(mm).padStart(2,'0')} ${ampm}`;
+    }
+
+    const [srH, srM] = srTime.split(':').map(Number);
+    const [ssH, ssM] = ssTime.split(':').map(Number);
+    const dayMins = (ssH * 60 + ssM) - (srH * 60 + srM);
+    const dlH = Math.floor(dayMins / 60);
+    const dlM = dayMins % 60;
+
+    el.innerHTML = `
+      <div class="solar-times">
+        <div class="solar-block">
+          <div class="solar-icon">&#9651; Rise</div>
+          <div class="solar-time">${fmt12(srTime)}</div>
+        </div>
+        <div class="solar-block" style="text-align:right;">
+          <div class="solar-icon">&#9661; Set</div>
+          <div class="solar-time">${fmt12(ssTime)}</div>
+        </div>
+      </div>
+      <div class="solar-daylen">&#9651;&#9661; ${dlH}h ${dlM}m daylight</div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div style="font-size:11px;color:var(--brown);opacity:0.5;">Unavailable</div>`;
+  }
+}
+
+// ─── MOON PHASE ───────────────────────────────────────────────────────────────
+// Pure JS calculation — no network call.
+// To swap this widget: replace this function and update #moon-content HTML.
+function fetchMoon() {
+  const el       = document.getElementById('moon-content');
+  const now      = new Date();
+  const knownNew = new Date('2000-01-06T18:14:00Z');
+  const synodic  = 29.53058867;
+  const elapsed  = (now - knownNew) / 86400000;
+  const phase    = ((elapsed % synodic) + synodic) % synodic;
+  const illum    = Math.round(50 * (1 - Math.cos(2 * Math.PI * phase / synodic)));
+
+  const phases = [
+    [0,    'New Moon',        '🌑'],
+    [3.69, 'Waxing Crescent', '🌒'],
+    [7.38, 'First Quarter',   '🌓'],
+    [11.07,'Waxing Gibbous',  '🌔'],
+    [14.77,'Full Moon',       '🌕'],
+    [18.46,'Waning Gibbous',  '🌖'],
+    [22.15,'Last Quarter',    '🌗'],
+    [25.84,'Waning Crescent', '🌘'],
+  ];
+  let name = phases[7][1], emoji = phases[7][2];
+  for (const [day, n, e] of phases) {
+    if (phase < day + 1.845) { name = n; emoji = e; break; }
+  }
+
+  const daysToFull = phase < 14.77 ? 14.77 - phase : synodic - phase + 14.77;
+  const nextFull   = new Date(now.getTime() + daysToFull * 86400000);
+  const nfStr      = nextFull.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+
+  el.innerHTML = `
+    <div class="moon-emoji">${emoji}</div>
+    <div class="moon-name">${name}</div>
+    <div class="moon-illum">${illum}% illuminated</div>
+    <div class="moon-next">Full: ${nfStr}</div>
+  `;
+}
+
+// ─── ON THIS DAY ──────────────────────────────────────────────────────────────
+// Wikimedia REST API — free, no key required.
+// To swap this widget: replace this function and update #otd-content HTML.
+async function fetchOnThisDay() {
+  const el = document.getElementById('otd-content');
+  try {
+    const now = new Date();
+    const mm  = String(now.getMonth() + 1).padStart(2, '0');
+    const dd  = String(now.getDate()).padStart(2, '0');
+    const res  = await fetch(
+      `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/events/${mm}/${dd}`,
+      { headers: { 'Api-User-Agent': 'DeskDashboard/1.0' } }
+    );
+    const data  = await res.json();
+    // Filter for post-medieval events; pick the first notable result
+    const event = data.events.find(e => e.year > 1400) || data.events[0];
+    const page  = event.pages?.[0]?.titles?.normalized || '';
+    el.innerHTML = `
+      <div class="otd-year">${event.year}</div>
+      <div class="otd-text">${event.text}</div>
+      ${page ? `<div class="otd-page">&middot; ${page} &middot;</div>` : ''}
+    `;
+  } catch(e) {
+    el.innerHTML = `<div style="font-size:11px;color:var(--brown);opacity:0.5;">Unavailable</div>`;
+  }
+}
+
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function refreshAll() {
-  fetchMarkets(); fetchWeather(); fetchNews(); fetchJoke(); fetchAPOD();
+  fetchMarkets();
+  fetchWeather(); // also calls fetchSolar internally
+  fetchNews();
+  fetchJoke();
+  fetchMoon();
+  fetchOnThisDay();
+  fetchAPOD();
 }
 
 refreshAll();
-setInterval(fetchMarkets, 30 * 60 * 1000);
-setInterval(fetchWeather, 15 * 60 * 1000);
-setInterval(fetchNews,    30 * 60 * 1000);
-setInterval(fetchJoke,    60 * 60 * 1000);
-setInterval(fetchAPOD,    60 * 60 * 1000);
+setInterval(fetchMarkets,    30 * 60 * 1000);
+setInterval(fetchWeather,    15 * 60 * 1000); // also refreshes solar
+setInterval(fetchNews,       30 * 60 * 1000);
+setInterval(fetchJoke,       60 * 60 * 1000);
+setInterval(fetchMoon,       60 * 60 * 1000);
+setInterval(fetchOnThisDay,   6 * 60 * 60 * 1000);
+setInterval(fetchAPOD,       60 * 60 * 1000);
+
+// Refresh all data when the display wakes from sleep
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshAll();
+});
 </script>
 
 </body>

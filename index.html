@@ -987,7 +987,7 @@ function fetchSolar(wx) {
 // Shows a themed pop-culture GIF based on tomorrow's forecast.
 // The pool of terms rotates daily so it stays fresh.
 // Powered by Giphy — swap the key if you get your own at developers.giphy.com
-const GIPHY_KEY = 'dc6zaTOxFJmzC';
+const TENOR_KEY = 'LIVDSRZULELA';
 
 const GIF_POOLS = {
   freezing:    ['jack nicholson here johnny shining frozen','christmas vacation clark griswold frozen','game of thrones winter is coming','dumb dumber frozen faces lloyd'],
@@ -1033,11 +1033,11 @@ async function fetchWeatherGif(tomorrowCode, tomorrowMaxF) {
     const term       = pool[dayOfYear % pool.length];
     const offset     = (dayOfYear * 3) % 20; // vary which result we pick
     const res  = await fetch(
-      `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(term)}&limit=1&offset=${offset}&rating=pg`
+      `https://api.tenor.com/v1/search?key=${TENOR_KEY}&q=${encodeURIComponent(term)}&limit=5&pos=${offset}&contentfilter=medium&media_filter=minimal`
     );
     const data = await res.json();
-    if (data.data && data.data.length > 0) {
-      const url = data.data[0].images.downsized.url;
+    if (data.results && data.results.length > 0) {
+      const url = data.results[0].media[0].gif.url;
       el.innerHTML = `<img src="${url}" alt="">`;
     }
   } catch(e) {

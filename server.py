@@ -32,6 +32,7 @@ ALLOWED_HOSTS = {
     "ipapi.co",
     "v2.jokeapi.dev",
     "api.wikimedia.org",
+    "query1.finance.yahoo.com",
 }
 
 os.makedirs(LOG_DIR, exist_ok=True)

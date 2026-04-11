@@ -520,7 +520,7 @@ body::before {
 .mp-otd { background: var(--cream); }
 .otd-year {
   font-family: 'DM Serif Display', serif;
-  font-size: 28px;
+  font-size: 20px;
   color: var(--rust);
   line-height: 1;
 }
@@ -790,16 +790,20 @@ async function fetchMarkets() {
   const el = document.getElementById('markets-content');
   try {
     const apiKey = 'fff352b4e64f4983937a49d9216227ab';
-    const symbols = ['DJIA','DIA','QQQ','BTC/USD','AAPL','CL1!'];
-    const names   = ['Dow Jones','S&P 500','NASDAQ','Bitcoin','Apple','Crude Oil'];
-    const subs    = ['DJIA','SPY ETF','QQQ ETF','BTC-USD','AAPL','WTI $/BBL'];
+    const symbols = ['DJIA','DIA','QQQ','BTC/USD','AAPL'];
+    const names   = ['Dow Jones','S&P 500','NASDAQ','Bitcoin','Apple'];
+    const subs    = ['DJIA','SPY ETF','QQQ ETF','BTC-USD','AAPL'];
 
-    const results = await Promise.all(symbols.map(s =>
-      fetch(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(s)}&apikey=${apiKey}`)
-        .then(r => r.json())
-    ));
+    const [results, oilRes] = await Promise.all([
+      Promise.all(symbols.map(s =>
+        fetch(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(s)}&apikey=${apiKey}`)
+          .then(r => r.json())
+      )),
+      fetch(`/proxy?url=${encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/CL=F')}`)
+        .then(r => r.json()).catch(() => null)
+    ]);
 
-    el.innerHTML = results.map((q, i) => {
+    const tickerHTML = results.map((q, i) => {
       if (q.status === 'error' || !q.close) return `<div class="ticker"><div><div class="ticker-name">${names[i]}</div><div class="ticker-sub">${subs[i]}</div></div><div class="ticker-right"><div class="ticker-price">N/A</div></div></div>`;
       const price  = parseFloat(q.close);
       const change = parseFloat(q.percent_change);
@@ -818,6 +822,28 @@ async function fetchMarkets() {
         </div>
       </div>`;
     }).join('');
+
+    // Crude oil from Yahoo Finance (CL=F = WTI front-month futures)
+    let oilHTML = '';
+    try {
+      const meta      = oilRes.chart.result[0].meta;
+      const price     = meta.regularMarketPrice;
+      const prevClose = meta.chartPreviousClose;
+      const change    = ((price - prevClose) / prevClose) * 100;
+      const up        = change >= 0;
+      oilHTML = `<div class="ticker">
+        <div>
+          <div class="ticker-name">Crude Oil</div>
+          <div class="ticker-sub">WTI $/BBL</div>
+        </div>
+        <div class="ticker-right">
+          <div class="ticker-price">$${price.toFixed(2)}</div>
+          <div class="ticker-change ${up ? 'up' : 'down'}">${up ? '&#9652;' : '&#9662;'} ${Math.abs(change).toFixed(2)}%</div>
+        </div>
+      </div>`;
+    } catch(e) { /* leave blank if unavailable */ }
+
+    el.innerHTML = tickerHTML + oilHTML;
   } catch(e) {
     el.innerHTML = `<div class="loading">Unavailable</div>`;
   }

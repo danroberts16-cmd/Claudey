@@ -528,9 +528,6 @@ body::before {
   font-size: 11px;
   line-height: 1.4;
   color: var(--charcoal);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
   letter-spacing: 0.3px;
   margin-top: 2px;
@@ -1103,9 +1100,16 @@ async function fetchOnThisDay() {
     const page  = event.pages?.[0]?.titles?.normalized || '';
     el.innerHTML = `
       <div class="otd-year">${event.year}</div>
-      <div class="otd-text">${event.text}</div>
+      <div class="otd-text" id="otd-text">${event.text}</div>
       ${page ? `<div class="otd-page">&middot; ${page} &middot;</div>` : ''}
     `;
+    // Shrink text until it fits without overflowing the panel
+    const textEl = document.getElementById('otd-text');
+    let size = 11;
+    while (textEl.scrollHeight > textEl.clientHeight && size > 7) {
+      size -= 0.5;
+      textEl.style.fontSize = size + 'px';
+    }
   } catch(e) {
     el.innerHTML = `<div style="font-size:11px;color:var(--brown);opacity:0.5;">Unavailable</div>`;
   }

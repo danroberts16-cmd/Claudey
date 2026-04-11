@@ -790,9 +790,9 @@ async function fetchMarkets() {
   const el = document.getElementById('markets-content');
   try {
     const apiKey = 'fff352b4e64f4983937a49d9216227ab';
-    const symbols = ['DJIA','DIA','QQQ','BTC/USD','AAPL'];
-    const names   = ['Dow Jones','S&P 500','NASDAQ','Bitcoin','Apple'];
-    const subs    = ['DJIA','SPY ETF','QQQ ETF','BTC-USD','AAPL'];
+    const symbols = ['DJIA','DIA','QQQ','BTC/USD','AAPL','USOIL'];
+    const names   = ['Dow Jones','S&P 500','NASDAQ','Bitcoin','Apple','Crude Oil'];
+    const subs    = ['DJIA','SPY ETF','QQQ ETF','BTC-USD','AAPL','WTI $/BBL'];
 
     const results = await Promise.all(symbols.map(s =>
       fetch(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(s)}&apikey=${apiKey}`)

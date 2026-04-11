@@ -342,7 +342,6 @@ body::before {
   background: var(--teal);
   border-right: 1px solid var(--tan);
   animation-delay: 0.35s;
-  overflow-y: auto;
 }
 
 .weather .panel-label { color: rgba(245,240,232,0.6); }
@@ -644,8 +643,30 @@ body::before {
   opacity: 0.15;
 }
 
+/* WEATHER GIF */
+.weather-gif {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 88px;
+  overflow: hidden;
+}
+.weather-gif::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--teal), transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+.weather-gif img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-@keyframes fadein {
+
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
@@ -699,6 +720,7 @@ body::before {
   <div class="panel weather">
     <div class="panel-label">Weather</div>
     <div id="weather-content"><div class="loading" style="color:rgba(245,240,232,0.4);">Loading&#8230;</div></div>
+    <div class="weather-gif" id="weather-gif"></div>
   </div>
 
   <!-- WIDGETS ROW -->
@@ -824,7 +846,7 @@ async function fetchWeather() {
     const geoRes = await fetch('https://ipapi.co/json/');
     const geo = await geoRes.json();
     const wxRes = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1`
+      `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=2`
     );
     const wx   = await wxRes.json();
     const c    = wx.current;
@@ -845,6 +867,7 @@ async function fetchWeather() {
     `;
 
     fetchSolar(wx);
+    fetchWeatherGif(wx.daily.weathercode[1], wx.daily.temperature_2m_max[1]);
   } catch(e) {
     el.innerHTML = `<div class="loading" style="color:rgba(245,240,232,0.4);">Unavailable</div>`;
   }
@@ -957,6 +980,68 @@ function fetchSolar(wx) {
     `;
   } catch(e) {
     el.innerHTML = `<div style="font-size:11px;color:var(--brown);opacity:0.5;">Unavailable</div>`;
+  }
+}
+
+// ─── WEATHER GIF ─────────────────────────────────────────────────────────────
+// Shows a themed pop-culture GIF based on tomorrow's forecast.
+// The pool of terms rotates daily so it stays fresh.
+// Powered by Giphy — swap the key if you get your own at developers.giphy.com
+const GIPHY_KEY = 'dc6zaTOxFJmzC';
+
+const GIF_POOLS = {
+  freezing:    ['jack nicholson here johnny shining frozen','christmas vacation clark griswold frozen','game of thrones winter is coming','dumb dumber frozen faces lloyd'],
+  cold:        ['buddy elf shivering cold christmas','home alone kevin shivering cold','polar express cold train','walter white cold breaking bad'],
+  cool:        ['gilmore girls coffee autumn lorelai','detective pikachu coffee','parks recreation leslie knope morning coffee','schitts creek david rose morning'],
+  mild:        ['ferris bueller day off singing','fresh prince bel air theme','arrested development michael bluth pleasant','seinfeld george costanza nice day'],
+  warm:        ['grease sandy beach summer','baywatch slow motion running beach','dirty dancing time of my life','top gun volleyball beach maverick'],
+  hot:         ['homer simpson sweating heat Springfield','this is fine dog fire room','zoolander really really ridiculously hot','anchorman ron burgundy sweat'],
+  rain:        ['gene kelly singing in the rain','ace ventura pet detective rhino wet','noah ark rain flood building','forrest gump rain vietnam'],
+  heavy_rain:  ['shawshank redemption rain arms spread','jurassic park rain velociraptors','se7en what is in the box','weather man nicolas cage pies'],
+  snow:        ['buddy elf snow excited christmas','home alone kevin snow chicago','elf cotton headed snow','polar express hot chocolate snow train'],
+  blizzard:    ['the shining blizzard snowstorm overlook','day after tomorrow blizzard freeze','christmas vacation griswold disaster snow','frozen blizzard storm elsa'],
+  thunderstorm:['back to the future lightning delorean marty','young frankenstein its alive igor','thor lightning god of thunder mjolnir','jurassic park lightning storm'],
+  fog:         ['sherlock holmes london fog mystery','batman foggy gotham night','the mist stephen king fog walk','silent hill fog pyramid head'],
+  windy:       ['marilyn monroe dress subway wind','wizard of oz dorothy twister tornado','gone with the wind scarlett','wizard of oz wicked witch flying'],
+  cloudy:      ['eeyore gloomy cloudy sad','office space case of the mondays','garfield i hate mondays','seinfeld no soup for you'],
+};
+
+function getGifPool(code, maxTempF) {
+  if ([95, 96, 99].includes(code)) return GIF_POOLS.thunderstorm;
+  if (code === 75)                  return GIF_POOLS.blizzard;
+  if ([71, 73].includes(code))      return GIF_POOLS.snow;
+  if ([55, 65, 82].includes(code))  return GIF_POOLS.heavy_rain;
+  if ([51, 53, 61, 63, 80, 81].includes(code)) return GIF_POOLS.rain;
+  if ([45, 48].includes(code))      return GIF_POOLS.fog;
+  if (code === 3 || code === 2)     return GIF_POOLS.cloudy;
+  // Clear/partly cloudy — use temperature
+  if (maxTempF < 28)  return GIF_POOLS.freezing;
+  if (maxTempF < 45)  return GIF_POOLS.cold;
+  if (maxTempF < 60)  return GIF_POOLS.cool;
+  if (maxTempF < 72)  return GIF_POOLS.mild;
+  if (maxTempF < 85)  return GIF_POOLS.warm;
+  return GIF_POOLS.hot;
+}
+
+async function fetchWeatherGif(tomorrowCode, tomorrowMaxF) {
+  const el = document.getElementById('weather-gif');
+  try {
+    const pool = getGifPool(tomorrowCode, tomorrowMaxF);
+    // Rotate through the pool daily using day-of-year as seed
+    const now        = new Date();
+    const dayOfYear  = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    const term       = pool[dayOfYear % pool.length];
+    const offset     = (dayOfYear * 3) % 20; // vary which result we pick
+    const res  = await fetch(
+      `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(term)}&limit=1&offset=${offset}&rating=pg`
+    );
+    const data = await res.json();
+    if (data.data && data.data.length > 0) {
+      const url = data.data[0].images.downsized.url;
+      el.innerHTML = `<img src="${url}" alt="">`;
+    }
+  } catch(e) {
+    // Silently fail — missing gif is fine
   }
 }
 

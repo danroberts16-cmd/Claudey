@@ -790,7 +790,7 @@ async function fetchMarkets() {
   const el = document.getElementById('markets-content');
   try {
     const apiKey = 'fff352b4e64f4983937a49d9216227ab';
-    const symbols = ['DJIA','DIA','QQQ','BTC/USD','AAPL','USOIL'];
+    const symbols = ['DJIA','DIA','QQQ','BTC/USD','AAPL','CL1!'];
     const names   = ['Dow Jones','S&P 500','NASDAQ','Bitcoin','Apple','Crude Oil'];
     const subs    = ['DJIA','SPY ETF','QQQ ETF','BTC-USD','AAPL','WTI $/BBL'];
 
@@ -1103,10 +1103,12 @@ async function fetchOnThisDay() {
       <div class="otd-text" id="otd-text">${event.text}</div>
       ${page ? `<div class="otd-page">&middot; ${page} &middot;</div>` : ''}
     `;
-    // Shrink text until it fits without overflowing the panel
+    // Shrink text until the panel stops overflowing
     const textEl = document.getElementById('otd-text');
+    const panel  = textEl.closest('.mini-panel');
     let size = 11;
-    while (textEl.scrollHeight > textEl.clientHeight && size > 7) {
+    textEl.style.fontSize = size + 'px';
+    while (panel.scrollHeight > panel.clientHeight && size > 7) {
       size -= 0.5;
       textEl.style.fontSize = size + 'px';
     }
